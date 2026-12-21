@@ -1,0 +1,9 @@
+{
+  "schema": "jiuri-shell-build-meta/1",
+  "appVersion": "2.6.1",
+  "buildId": "r61.audit-remediation.20261211",
+  "updateBaseUrl": "",
+  "updateRepo": "moonquakesyyyy-lang/jiuri-ai-edit",
+  "source": "backend/jiuri/version.py",
+  "sourceSha256": "52994b355c905a0790178393eadb52930769fb4e03acc9bc428c53d037003998"
+}

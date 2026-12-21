@@ -1,0 +1,5 @@
+rapidocr-onnxruntime==1.4.4
+pyclipper==1.4.0
+shapely==2.1.2
+six==1.17.0
+tqdm==4.67.1

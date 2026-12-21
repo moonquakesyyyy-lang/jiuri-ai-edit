@@ -1,0 +1,8 @@
+本目录中的 23 个内置模型协议插件（agnes-image.js、agnes-video.js、alibaba-image.js、
+alibaba-video.js、anthropic.js、doubao-audio.js、doubao-image.js、doubao-video.js、
+google.js、hailuo.js、incho.js、jimeng.js、kling.js、new-api-video.js、
+openai-chat-image.js、openai-image.js、openai.js、sora.js、sunoapi-lyrics.js、
+sunoapi-music.js、vertex-ai.js、vidu.js、xai.js）源自开源项目 zaylora/video-canvas
+（https://github.com/zaylora/video-canvas），遵循 MIT License 使用。
+
+crun-video.js 与 crun-tts.js 为九日AI剪辑原创内置插件。

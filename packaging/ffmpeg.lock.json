@@ -1,0 +1,11 @@
+{
+  "version": "7.1.1",
+  "channel": "essentials_build",
+  "source": "https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.zip",
+  "sha256": "04861d3339c5ebe38b56c19a15cf2c0cc97f5de4fa8910e4d47e5e6404e4a2d4",
+  "size_bytes": 92234348,
+  "binaries": ["ffmpeg.exe", "ffprobe.exe"],
+  "license": "GPL-3.0-or-later（essentials_build 含 GPL 组件，随包附 FFMPEG-LICENSE.txt）",
+  "verified_at": "2026-10-25",
+  "note": "构建脚本必须校验 sha256；不匹配立即失败，不允许静默使用其他版本。"
+}

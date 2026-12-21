@@ -1,0 +1,28 @@
+appId: Jiuri.JiuriAIEdit.Desktop.2
+productName: 九日AI剪辑
+copyright: Copyright © 2026 Jiuri
+asar: true
+directories:
+  output: ../../dist/electron-candidate
+  buildResources: ../../packaging
+files:
+  - main.cjs
+  - preload.cjs
+  - ipc.cjs
+  - backend-client.cjs
+  - data-root.cjs
+  - updater.cjs
+  - build-meta.json
+  - package.json
+extraResources:
+  - from: ../../dist/electron-candidate/backend-stage/jiuri-backend
+    to: backend
+    filter:
+      - "**/*"
+win:
+  target:
+    - dir
+  icon: ../../assets/app.ico
+  # 无证书时 electron-builder 只做 rcedit（版本信息/图标），不会签名
+  signAndEditExecutable: true
+  requestedExecutionLevel: asInvoker

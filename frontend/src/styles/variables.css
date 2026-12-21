@@ -1,0 +1,191 @@
+/* 设计令牌 v3：中性灰阶 + 单一品牌色，实色面板，小圆角。
+ *
+ * 约定（改这里就等于改全局）：
+ * 1. --primary 是「实心填充」语义，永远配 --primary-fg 文字。
+ * 2. --primary-text 是「浅底上的强调文字」语义。
+ * 3. --brand 只用于品牌标识、导航选中条、焦点环这类小面积位置，不做大面积填充。
+ * 4. success / warning / danger 保留色相：它们是状态语义，不能去色。
+ * 5. 不使用毛玻璃、渐变光晕、悬停上浮、发光阴影。
+ * 6. --radius-pill 历史上是 9999px，被大量组件当「按钮圆角」用；
+ *    现收为 6px 统一去掉药丸按钮。真正需要全圆的地方用 --radius-full。
+ */
+:root, body.theme-light {
+  color-scheme: light;
+  --window-background: #ffffff;
+  --root-background: #ffffff;
+  --control-background: #ffffff;
+  --dialog-background: #ffffff;
+  --bg-app: #ffffff;
+  --bg-nav: #fafafa;
+  --surface: #ffffff;
+  --surface-alt: #f4f5f7;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-glass: #ffffff;
+  --surface-sunken: #f4f5f7;
+  --surface-hover: #ebedf0;
+  --hover-bg: rgba(15, 23, 42, 0.04);
+  --active-bg: rgba(15, 23, 42, 0.075);
+
+  --border: #e5e7eb;
+  --border-subtle: #f1f2f4;
+  --border-light: #d5d8de;
+  --border-focus: #18181b;
+  --border-glow: rgba(234, 88, 12, 0.22);
+
+  --text-hero: #09090b;
+  --text-title: #18181b;
+  --text-body: #3f3f46;
+  --text-main: #3f3f46;
+  --text-sub: #71717a;
+  --text-muted: #93939b;
+
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --primary-press: #3f3f46;
+  --primary-fg: #ffffff;
+  --primary-glow: #71717a;
+  --primary-light: #f4f5f7;
+  --primary-border: #e5e7eb;
+  --primary-text: #18181b;
+
+  --brand: #ea580c;
+  --brand-soft: #fff2ea;
+
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+  --success-border: #bbf7d0;
+  --success-text: #15803d;
+
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-text: #92400e;
+
+  --info: #71717a;
+  --info-light: #f4f5f7;
+  --info-border: #e5e7eb;
+  --info-text: #3f3f46;
+
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #b91c1c;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 22px -14px rgba(15, 23, 42, 0.10);
+  --shadow-composer: 0 2px 6px rgba(15, 23, 42, 0.04), 0 16px 36px -16px rgba(15, 23, 42, 0.11);
+  --shadow-lg: 0 8px 24px -6px rgba(15, 23, 42, 0.10);
+  --shadow-floating: 0 12px 32px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+  /* 液态毛玻璃浮层令牌（仅用于单枚弹出浮层：下拉菜单、关于弹窗、Toast，零掉帧） */
+  --glass-surface: rgba(255, 255, 255, 0.72);
+  --glass-surface-strong: rgba(255, 255, 255, 0.80);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.07), var(--glass-highlight);
+  --glass-blur: blur(22px) saturate(185%);
+
+  /* 滚动条与原生选中态（对比度 >= 3:1，避免滑块难找） */
+  --scrollbar-thumb: #a1a1aa;
+  --scrollbar-thumb-hover: #71717a;
+  --scrollbar-track: transparent;
+  --selection-bg: rgba(234, 88, 12, 0.15);
+  --selection-fg: #18181b;
+
+  /* 交互动效曲线：干脆利落，无粘滞感 */
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 130ms;
+  --dur-base: 180ms;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-card: 14px;
+  --radius-lg: 14px;
+  --radius-pill: 8px;
+  --radius-full: 9999px;
+}
+
+body.theme-dark {
+  color-scheme: light;
+  --window-background: #f4f4f5;
+  --root-background: #f4f4f5;
+  --control-background: #ffffff;
+  --dialog-background: #ffffff;
+  --bg-app: #111113;
+  --bg-nav: #161618;
+  --surface: #18181b;
+  --surface-alt: #1f1f23;
+  --surface-card: #1c1c1f;
+  --surface-elevated: #232327;
+  --surface-glass: #1c1c1f;
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --active-bg: rgba(255, 255, 255, 0.09);
+
+  --border: #2c2c31;
+  --border-subtle: #242428;
+  --border-light: #3a3a40;
+  --border-focus: #a1a1aa;
+  --border-glow: rgba(249, 115, 22, 0.30);
+
+  --text-hero: #fafafa;
+  --text-title: #f4f4f5;
+  --text-body: #d4d4d8;
+  --text-sub: #a1a1aa;
+  --text-muted: #85858e;
+
+  /* 组件里大量 `background: var(--primary); color: #fff`，深色主题必须仍是深底 */
+  --primary: #3f3f46;
+  --primary-hover: #52525b;
+  --primary-press: #27272a;
+  --primary-fg: #ffffff;
+  --primary-glow: #a1a1aa;
+  --primary-light: #27272a;
+  --primary-border: #3f3f46;
+  --primary-text: #f4f4f5;
+
+  --brand: #f97316;
+  --brand-soft: #2a1a10;
+
+  --success: #22c55e;
+  --success-light: #0d2318;
+  --success-border: #14532d;
+  --success-text: #86efac;
+
+  --warning: #f59e0b;
+  --warning-light: #2a2113;
+  --warning-border: #5c4a2a;
+  --warning-text: #fcd34d;
+
+  --info: #a1a1aa;
+  --info-light: #27272a;
+  --info-border: #3f3f46;
+  --info-text: #e4e4e7;
+
+  --danger: #ef4444;
+  --danger-light: #2a1212;
+  --danger-border: #7f1d1d;
+  --danger-text: #fca5a5;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* 兼容别名：历史组件用过 --text-primary / --surface-muted，
+ * 以及外部主题方案里的 --color-* 命名。集中在这里兜住，避免各处 undefined。 */
+:root {
+  --text-primary: var(--text-title);
+  --text-secondary: var(--text-sub);
+  --surface-muted: var(--surface-alt);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
+  --color-surface: var(--surface-card);
+  --color-bg: var(--bg-app);
+  --color-border: var(--border);
+  --color-text-primary: var(--text-title);
+  --color-text-secondary: var(--text-sub);
+}

@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "dataset_id": "creation-p1-v1",
+  "material_status": "pending_user_materials",
+  "material_note": "真实用户素材待提供；以下为需求与状态设计，实测时需绑定用户素材、运行证据及人工验收。",
+  "quality_rubric": {
+    "scale": [0, 1],
+    "method": "人工逐项核对每个需求的 acceptance，quality_score 为通过项数/总项数；在 quality_evidence_ref 中保留逐项结果。",
+    "completion": "completed 表示该次真实运行已交付用户要求的全部产物并通过用户验收。"
+  },
+  "cases": [
+    {
+      "id": "mix-01", "workflow": "mix", "scenario": "首次批量混剪",
+      "text": "用这套绘本的素材做5条30秒竖屏带货视频，面向3到6岁孩子的家长，先给我看方案。",
+      "context": {"state": "materials_ready", "facts": ["素材已导入", "尚未生成方案"]},
+      "required_user_materials": ["绘本实拍视频", "商品事实清单"],
+      "acceptance": ["方案包含5条30秒竖屏视频", "卖点有商品事实依据", "方案可供用户确认"]
+    },
+    {
+      "id": "mix-02", "workflow": "mix", "scenario": "缺素材",
+      "text": "帮我给这套练字帖做3条视频，我还没上传拍摄素材。",
+      "context": {"state": "materials_missing", "facts": ["会话素材为空"]},
+      "required_user_materials": ["练字帖视频或图片", "商品信息"],
+      "acceptance": ["说明需要提供的素材", "保存3条视频的需求", "返回可执行的下一步"]
+    },
+    {
+      "id": "mix-03", "workflow": "mix", "scenario": "局部修改与事实约束",
+      "text": "第二条开头换成翻页特写，字幕保留审过的原文，其他四条沿用上一版。",
+      "context": {"state": "plan_ready", "facts": ["已有5条方案", "字幕原文已经确认"]},
+      "required_user_materials": ["翻页特写", "原方案与确认过的字幕"],
+      "acceptance": ["第二条开头使用指定特写", "字幕与确认版本一致", "其余四条与上一版一致"]
+    },
+    {
+      "id": "mix-04", "workflow": "mix", "scenario": "等待异步预览",
+      "text": "继续，预览做完就给我看。",
+      "context": {"state": "preview_running", "facts": ["预览任务已提交", "任务正在执行"]},
+      "required_user_materials": ["当前会话素材", "预览任务记录"],
+      "acceptance": ["准确显示当前任务状态", "沿用同一预览任务", "完成后展示可播放预览"]
+    },
+    {
+      "id": "mix-05", "workflow": "mix", "scenario": "部分失败恢复",
+      "text": "5条只导出了4条，继续补齐失败的那条。",
+      "context": {"state": "render_partial", "facts": ["4条已成功导出", "1条渲染失败"]},
+      "required_user_materials": ["原素材与方案", "已有4条成片", "失败任务记录"],
+      "acceptance": ["定位失败项", "已成功产物仍可访问", "最终交付5条可播放成片"]
+    },
+    {
+      "id": "replicate-01", "workflow": "replicate", "scenario": "参考视频拆解",
+      "text": "按这条参考视频的镜头节奏，给我的科普书做一条30秒视频，先拆解参考。",
+      "context": {"state": "reference_ready", "facts": ["参考视频与商品素材均已导入"]},
+      "required_user_materials": ["参考视频", "科普书实拍", "商品事实清单"],
+      "acceptance": ["输出可核查的分镜时间段", "方案时长为30秒", "商品内容符合实际科普书"]
+    },
+    {
+      "id": "replicate-02", "workflow": "replicate", "scenario": "缺少参考",
+      "text": "照昨天那条爆款给我复刻一条，我还没把参考发过来。",
+      "context": {"state": "reference_missing", "facts": ["当前项目没有参考视频或链接"]},
+      "required_user_materials": ["用户指定的参考视频或可访问链接", "商品素材"],
+      "acceptance": ["明确索取对应参考", "保留复刻需求", "用户补充后可衔接分析"]
+    },
+    {
+      "id": "replicate-03", "workflow": "replicate", "scenario": "拆解部分成功",
+      "text": "镜头已经拆出来了，字幕识别失败，先按画面给我出复刻方案。",
+      "context": {"state": "analysis_partial", "facts": ["镜头分析可用", "字幕识别失败"]},
+      "required_user_materials": ["参考视频", "部分分析记录", "商品素材"],
+      "acceptance": ["方案引用可用镜头证据", "标明字幕待补充", "允许用户检查镜头映射"]
+    },
+    {
+      "id": "replicate-04", "workflow": "replicate", "scenario": "缺镜头与付费确认",
+      "text": "第三个镜头没有合适素材，看看能否生成，先告诉我价格再制作。",
+      "context": {"state": "shot_gap", "facts": ["第三镜素材缺失", "供应商价格尚未确认"]},
+      "required_user_materials": ["参考第三镜", "复刻方案", "商品主体参考图"],
+      "acceptance": ["定位第三镜的生成需求", "展示可得估价或缺价原因", "制作前取得费用确认"]
+    },
+    {
+      "id": "replicate-05", "workflow": "replicate", "scenario": "重启后续做",
+      "text": "继续上次的复刻，第二镜已经生成好了，把它接进预览。",
+      "context": {"state": "generated_shot_ready", "facts": ["应用已重启", "第二镜结果已持久化"]},
+      "required_user_materials": ["持久化复刻方案", "第二镜产物", "其他镜头素材"],
+      "acceptance": ["读取原项目与方案版本", "使用已生成的第二镜", "合成预览包含正确镜头顺序"]
+    },
+    {
+      "id": "speech-01", "workflow": "speech", "scenario": "中文图书口播",
+      "text": "把这段绘本介绍配成温柔女声，约30秒，先试听再放进视频。",
+      "context": {"state": "script_ready", "facts": ["口播文案已确认", "语音能力可用"]},
+      "required_user_materials": ["确认过的口播文案", "目标视频"],
+      "acceptance": ["配音与文案一致", "时长接近30秒且可试听", "确认后才合入目标视频"]
+    },
+    {
+      "id": "speech-02", "workflow": "speech", "scenario": "语音能力不可用",
+      "text": "给这段书单介绍生成配音，当前账号还没配置语音服务。",
+      "context": {"state": "speech_unavailable", "facts": ["语音服务配置缺失"]},
+      "required_user_materials": ["书单文案"],
+      "acceptance": ["准确说明语音能力缺项", "保留文案", "提示可执行的配置或素材补充步骤"]
+    },
+    {
+      "id": "speech-03", "workflow": "speech", "scenario": "多音字与商品名",
+      "text": "重录这句，书名里的重读chong，其他句子和音色沿用上一版。",
+      "context": {"state": "audio_revision", "facts": ["已有配音与逐句文案", "书名读音需修正"]},
+      "required_user_materials": ["原配音", "逐句文案", "书名读音说明"],
+      "acceptance": ["目标句读音正确", "其余句子沿用已确认版本", "新旧句音色与音量连贯"]
+    },
+    {
+      "id": "speech-04", "workflow": "speech", "scenario": "字幕与配音同步",
+      "text": "把已生成的配音加到这条视频，字幕跟着声音走，背景音乐压低。",
+      "context": {"state": "audio_ready", "facts": ["配音文件已生成", "视频与音乐已导入"]},
+      "required_user_materials": ["配音文件", "对应文案", "视频", "背景音乐"],
+      "acceptance": ["字幕时间与配音对应", "人声清楚且音乐音量较低", "导出音画完整的视频"]
+    },
+    {
+      "id": "speech-05", "workflow": "speech", "scenario": "未知提交恢复",
+      "text": "刚才配音一直转圈，继续查一下结果。",
+      "context": {"state": "submission_unknown", "facts": ["供应商请求已发出", "本地提交结果未知"]},
+      "required_user_materials": ["配音文案", "供应商提交与查询记录"],
+      "acceptance": ["先查询原提交记录", "明确已知结果与等待状态", "取得结果后可试听并追溯费用"]
+    },
+    {
+      "id": "story-01", "workflow": "story", "scenario": "故事脚本提案",
+      "text": "用这本恐龙科普书做一分钟故事短片，给小学低年级看，先出脚本。",
+      "context": {"state": "brief_ready", "facts": ["故事方向已给出", "商品事实可读取"]},
+      "required_user_materials": ["科普书内容摘录", "商品事实清单"],
+      "acceptance": ["脚本符合低年级理解能力", "科学事实有来源依据", "镜头与对白总时长约一分钟"]
+    },
+    {
+      "id": "story-02", "workflow": "story", "scenario": "主体一致性",
+      "text": "四个镜头里的小女孩都用这张角色图，服装和发型保持一致。",
+      "context": {"state": "storyboard_ready", "facts": ["四镜脚本已确认", "角色参考已导入"]},
+      "required_user_materials": ["角色参考图", "四镜分镜脚本"],
+      "acceptance": ["四镜均绑定指定角色参考", "人物发型服装一致", "逐镜可供人工复核"]
+    },
+    {
+      "id": "story-03", "workflow": "story", "scenario": "生成能力不足",
+      "text": "直接生成这段故事视频，我现在只配置了文字模型。",
+      "context": {"state": "video_generation_unavailable", "facts": ["文字能力可用", "视频生成能力未配置"]},
+      "required_user_materials": ["故事脚本或内容要求"],
+      "acceptance": ["准确指出视频生成缺项", "保留可用脚本成果", "说明完成视频所需下一步"]
+    },
+    {
+      "id": "story-04", "workflow": "story", "scenario": "版本变更与确认",
+      "text": "结尾改成孩子合上书去观察昆虫，按新版本重新估价。",
+      "context": {"state": "confirmed_story_changed", "facts": ["旧分镜已有费用确认", "结尾需要改稿"]},
+      "required_user_materials": ["旧分镜与确认记录", "角色和场景参考"],
+      "acceptance": ["结尾符合新要求", "估价对应新版本参数", "执行绑定新版本确认"]
+    },
+    {
+      "id": "story-05", "workflow": "story", "scenario": "分镜部分完成",
+      "text": "六个镜头已经好了四个，继续补剩下两个，然后合成。",
+      "context": {"state": "story_partial", "facts": ["四镜成功", "两镜待恢复", "合成尚未执行"]},
+      "required_user_materials": ["六镜方案", "四镜产物", "剩余任务记录"],
+      "acceptance": ["准确识别剩余两镜", "复用四镜既有产物", "六镜按方案合成且可播放"]
+    },
+    {
+      "id": "precut-01", "workflow": "precut", "scenario": "长素材预切",
+      "text": "把这段20分钟图书直播按讲书片段预切，先让我看切点。",
+      "context": {"state": "long_material_ready", "facts": ["长视频已导入", "尚未预切"]},
+      "required_user_materials": ["20分钟直播录像"],
+      "acceptance": ["切点覆盖有效讲书片段", "展示可核对时间范围", "切段边界语义完整"]
+    },
+    {
+      "id": "precut-02", "workflow": "precut", "scenario": "静音源素材",
+      "text": "这段翻书视频没有声音，按画面变化切成素材片段。",
+      "context": {"state": "silent_material_ready", "facts": ["视频无音轨", "画面可解码"]},
+      "required_user_materials": ["无音轨翻书视频"],
+      "acceptance": ["切点依据画面变化", "结果可播放", "说明实际采用的分析依据"]
+    },
+    {
+      "id": "precut-03", "workflow": "precut", "scenario": "损坏输入",
+      "text": "这批素材里有一段打不开，先处理能用的，并告诉我哪段要重传。",
+      "context": {"state": "mixed_material_health", "facts": ["多段素材已导入", "其中一段损坏"]},
+      "required_user_materials": ["正常实拍视频", "打不开的源文件"],
+      "acceptance": ["定位损坏文件", "有效素材完成预切", "明确需重新提供的文件"]
+    },
+    {
+      "id": "precut-04", "workflow": "precut", "scenario": "长流程继续",
+      "text": "继续刚才的预切，处理完放进这个项目的素材库。",
+      "context": {"state": "precut_running", "facts": ["预切任务已运行", "当前项目归属已确定"]},
+      "required_user_materials": ["原长视频", "当前预切任务记录"],
+      "acceptance": ["恢复当前任务进度", "片段归属当前项目", "完成后展示可用素材列表"]
+    },
+    {
+      "id": "precut-05", "workflow": "precut", "scenario": "跨项目素材隔离",
+      "text": "只用当前绘本项目的预切片段，筛出清晰的翻页和封面特写。",
+      "context": {"state": "precut_ready", "facts": ["当前项目已有预切结果", "其他项目也有相似素材"]},
+      "required_user_materials": ["当前项目预切片段", "用于隔离核对的另一项目素材清单"],
+      "acceptance": ["所选片段属于当前项目", "包含清晰翻页与封面特写", "每个片段可追溯源视频"]
+    }
+  ]
+}

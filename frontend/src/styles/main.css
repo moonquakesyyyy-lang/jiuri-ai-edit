@@ -1,0 +1,465 @@
+@import './variables.css';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  accent-color: var(--brand);
+}
+
+body {
+  /* Windows 优先：Segoe UI 管西文/数字，Microsoft YaHei UI 管中文 */
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', -apple-system,
+    BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  background-color: var(--bg-app);
+  color: var(--text-body);
+  /* 正文允许自由框选复制，只对按钮/导航/拖拽区禁用选中 */
+  user-select: text;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+:where(button, [role="tab"], [role="button"], nav) {
+  user-select: none;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+/* 面板：实色 + 细边，不做毛玻璃。类名保留以免改动所有引用处 */
+.glass-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.glass-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+/* 按钮：统一触感（悬停变色、按压微缩、键盘焦点环） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 12px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  color: var(--text-title);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+    border-color var(--dur-fast) var(--ease-ui),
+    color var(--dur-fast) var(--ease-ui),
+    box-shadow var(--dur-fast) var(--ease-ui),
+    scale var(--dur-fast) var(--ease-ui);
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: #c4c4cc;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not(:disabled),
+  button:active:not(:disabled):not(.win-btn) {
+    scale: 0.985;
+  }
+}
+
+.btn:focus-visible,
+.input-field:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--primary-press);
+}
+
+.btn-secondary {
+  background: var(--surface-card);
+  color: var(--text-title);
+  border: 1px solid var(--border-light);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: #c4c4cc;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-body);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: transparent;
+  color: var(--text-hero);
+}
+
+.btn-danger {
+  background: var(--surface-card);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-light);
+  border-color: var(--danger);
+}
+
+.btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* 输入框 */
+.input-field {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  color: var(--text-title);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.12s ease;
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-field:focus {
+  border-color: var(--text-sub);
+}
+
+.input-field.has-error {
+  border-color: var(--danger);
+}
+
+.form-error {
+  color: var(--danger-text);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* 定制原生 select 下拉框：现代 Chromium/Electron 使用 base-select 打造 Apple Liquid Glass 毛玻璃浮层 */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* 细线圆润折角 Chevron 箭头，彻底告别系统实心黑三角 */
+  select::picker-icon {
+    content: '';
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 1px;
+    flex-shrink: 0;
+    background-color: var(--text-muted);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4.2 6.2L8 10l3.8-3.8' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4.2 6.2L8 10l3.8-3.8' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--dur-fast) var(--ease-ui);
+  }
+
+  select:hover::picker-icon {
+    background-color: var(--text-title);
+  }
+
+  select:open::picker-icon {
+    transform: rotate(180deg);
+    background-color: var(--text-hero);
+  }
+
+  select::picker(select) {
+    margin-top: 6px;
+    min-width: max(anchor-size(width), 108px);
+    padding: 5px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--text-title);
+    font-size: 12.5px;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+    transform-origin: top center;
+    transition:
+      opacity 150ms var(--ease-ui),
+      transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 190ms allow-discrete,
+      display 190ms allow-discrete;
+  }
+
+  select::picker(select):popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    select::picker(select):popover-open {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: var(--text-body);
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: rgba(15, 23, 42, 0.065);
+    color: var(--text-hero);
+    outline: none;
+  }
+
+  select option:checked {
+    background: rgba(234, 88, 12, 0.085);
+    color: var(--text-hero);
+    font-weight: 550;
+  }
+
+  select option::checkmark {
+    content: '✓';
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+/* 极简圆角复选框：替代 Windows 默认生硬方框 */
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.25px solid #cbd5e1;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+input[type='checkbox']:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+input[type='checkbox']:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 8px;
+  height: 5px;
+  border-left: 1.7px solid #ffffff;
+  border-bottom: 1.7px solid #ffffff;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* 统一提示条：同一种结构，用 tone 区分语义 */
+/* 中性底 + 左侧 2px 语义色条，不用整块黄/红底（那是 Bootstrap alert 的味道） */
+.notice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.notice::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text-muted);
+}
+
+.notice > svg { flex-shrink: 0; align-self: flex-start; margin-top: 2px; }
+.notice .notice-body { flex: 1; min-width: 0; }
+.notice .notice-title { font-weight: 600; color: var(--text-title); }
+.notice .notice-desc { color: var(--text-sub); font-size: 12px; }
+.notice .notice-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+.notice.tone-warning::before { background: var(--warning); }
+.notice.tone-warning > svg { color: var(--warning); }
+.notice.tone-danger::before { background: var(--danger); }
+.notice.tone-danger > svg { color: var(--danger); }
+.notice.tone-info > svg { color: var(--text-sub); }
+
+/* 链接式按钮：提示条、卡片里的次要动作 */
+.btn-link {
+  height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-title);
+  font-size: 12px;
+  gap: 4px;
+}
+
+.btn-link:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.btn-link.is-accent {
+  color: var(--brand);
+}
+
+.btn-link.is-accent:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+/* 标签 Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.badge-success { background: var(--success-light); color: var(--success-text); border: 1px solid var(--success-border); }
+.badge-warning { background: var(--warning-light); color: var(--warning-text); border: 1px solid var(--warning-border); }
+.badge-info { background: var(--info-light); color: var(--info-text); border: 1px solid var(--info-border); }
+.badge-danger { background: var(--danger-light); color: var(--danger-text); border: 1px solid var(--danger-border); }
+
+/* 滚动条：标准属性优先，保持 auto 宽度确保鼠标好拖，旧引擎用 @supports not 兜底 */
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: auto;
+}
+
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+  }
+}

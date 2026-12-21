@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+  # These install hooks provide the platform binary and Vue compatibility setup required by Vite.

@@ -1,0 +1,418 @@
+{
+  "contract": "jiuri-api",
+  "version": 1,
+  "app_version": "2.0.0",
+  "owner": "backend",
+  "transport": {
+    "base_url": "http://127.0.0.1:{dynamic_port}/api/v1",
+    "bind": "127.0.0.1 only",
+    "port": "dynamic, chosen by desktop launcher; never hardcode",
+    "content_type": "application/json; charset=utf-8",
+    "time": "seconds (float) for all *_seconds fields; timestamps ISO-8601 with offset",
+    "sse": "GET /tasks/{task_id}/events via streaming fetch (Authorization header; token never in query)"
+  },
+  "auth": {
+    "header": "Authorization: Bearer <sessionToken>",
+    "applies_to": "/api/*",
+    "token_source": "window.__JIURI_BOOTSTRAP__.sessionToken (injected by server into index.html)",
+    "rotation": "regenerated on every desktop launch",
+    "failure": {
+      "status": 401,
+      "code": "E_UNAUTHORIZED"
+    }
+  },
+  "bootstrap": {
+    "global": "window.__JIURI_BOOTSTRAP__",
+    "interface": {
+      "apiBaseUrl": "string (location.origin at runtime)",
+      "sessionToken": "string",
+      "appVersion": "string",
+      "desktop": "boolean",
+      "frontendMode": "dist | fallback | dev"
+    },
+    "injection": "server rewrites index.html before sending; available before app scripts run"
+  },
+  "states": [
+    "queued",
+    "running",
+    "cancelling",
+    "succeeded",
+    "failed",
+    "cancelled"
+  ],
+  "task_types": [
+    "mix",
+    "replicate",
+    "agent_plan"
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "summary": "服务与引擎能力检查",
+      "response": {
+        "app": {
+          "name": "string",
+          "version": "2.0.0",
+          "api_version": 1,
+          "schema_version": 1
+        },
+        "status": "ok | degraded",
+        "started_at": "ISO-8601",
+        "time": "ISO-8601",
+        "engine": {
+          "ffmpeg": "string|null",
+          "ffprobe": "string|null",
+          "ffmpeg_available": "boolean",
+          "ffprobe_available": "boolean",
+          "ffmpeg_version": "string",
+          "ffprobe_version": "string"
+        },
+        "capabilities": {
+          "mix": {
+            "available": "boolean",
+            "reason": "string"
+          },
+          "replicate": {
+            "available": "boolean",
+            "reason": "string"
+          },
+          "agent_plan": {
+            "available": "boolean",
+            "reason": "string",
+            "modes": [
+              "local_rules",
+              "remote_llm?"
+            ],
+            "default_mode": "local_rules | remote_llm",
+            "remote_configured": "boolean",
+            "model": "string"
+          }
+        },
+        "paths": "object (no secrets)",
+        "frontend": {
+          "mode": "dist|fallback",
+          "built": "boolean",
+          "root": "string"
+        },
+        "tasks": {
+          "total": "int",
+          "queued": "int",
+          "running": "int"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets/import",
+      "summary": "导入本地素材路径（文件或目录，逐项成败）",
+      "request": {
+        "paths": [
+          "D:\\素材\\视频一.mp4"
+        ]
+      },
+      "response": {
+        "assets": [
+          "Asset"
+        ],
+        "errors": [
+          {
+            "path": "string",
+            "code": "E_ASSET_*",
+            "message": "string",
+            "detail": "string"
+          }
+        ]
+      },
+      "notes": "目录会展开为其下的视频文件；同一文件（路径+大小+mtime）重复导入复用同一 asset_id"
+    },
+    {
+      "method": "GET",
+      "path": "/assets/{asset_id}",
+      "summary": "素材元数据",
+      "response": "Asset",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/assets/{asset_id}/thumbnail",
+      "summary": "素材缩略图（JPEG，尽力生成；没有则 404）",
+      "response": "image/jpeg"
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "summary": "创建任务（client_request_id 幂等）",
+      "request": "CreateTaskRequest",
+      "response": "Task",
+      "status": "201 created | 200 idempotent replay",
+      "headers": {
+        "Idempotent-Replay": "false | true"
+      },
+      "errors": [
+        422,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "summary": "任务列表（按创建时间倒序）",
+      "query": {
+        "limit": "1..200 default 50",
+        "state": "optional filter"
+      },
+      "response": {
+        "tasks": [
+          "Task"
+        ],
+        "count": "int"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{task_id}",
+      "summary": "任务快照",
+      "response": "Task",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/cancel",
+      "summary": "请求取消（排队任务直接取消且不启动渲染；运行中置 cancelling 并杀进程树）",
+      "response": "Task",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{task_id}/events",
+      "summary": "订阅事件（SSE）",
+      "query": {
+        "after_seq": "int >= 0"
+      },
+      "frames": "id: <seq>\\ndata: <Event>\\n\\n，另有 ': keep-alive' 注释帧",
+      "behavior": [
+        "先回放 after_seq 之后的历史事件，再持续推送实时事件",
+        "after_seq 落在有界缓存窗口之前时，先发一条 event_type=resync，result 为任务快照",
+        "任务进入终态并推完最后一条事件后关闭连接",
+        "任务已终态且 after_seq 已到最新时，连接立即关闭（不挂空连接）"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "summary": "读取用户配置（api_key 只回 api_key_set 布尔）"
+    },
+    {
+      "method": "PUT",
+      "path": "/settings",
+      "summary": "更新配置（output_dir / ffmpeg_dir / theme / llm.*）"
+    },
+    {
+      "method": "GET",
+      "path": "/system/info",
+      "summary": "路径、引擎、配置诊断信息"
+    }
+  ],
+  "schemas": {
+    "Asset": {
+      "asset_id": "string",
+      "path": "string",
+      "name": "string",
+      "duration": "number (s)",
+      "width": "int",
+      "height": "int",
+      "fps": "number",
+      "has_audio": "boolean",
+      "video_codec": "string",
+      "size_bytes": "int",
+      "thumbnail": "string (absolute path or empty)",
+      "created_at": "ISO-8601",
+      "thumbnail_url": "string — signed URL path: /api/v1/assets/{id}/thumbnail?exp=&sig=",
+      "media_url": "string — signed URL path: /api/v1/assets/{id}/media?exp=&sig= (supports HTTP Range)"
+    },
+    "CreateTaskRequest": {
+      "schema_version": 1,
+      "client_request_id": "string (idempotency key)",
+      "type": "mix | replicate | agent_plan",
+      "inputs": {
+        "asset_ids": [
+          "asset_..."
+        ],
+        "reference_asset_id": "string|null",
+        "shot_mapping": [
+          "ShotMapping"
+        ]
+      },
+      "options": {
+        "golden_three_seconds": "boolean",
+        "shuffle_shots": "boolean",
+        "micro_zoom": "boolean",
+        "width": "even int 256..3840",
+        "height": "even int 256..3840",
+        "fps": "int 1..60",
+        "target_duration_seconds": "number 1..900",
+        "output_count": "int 1..20",
+        "transition_seconds": "optional number 0..2 (compat extension, default 0)"
+      },
+      "output_dir": "string (absolute path; created if missing; must be writable)"
+    },
+    "ShotMapping": {
+      "shot_id": "string",
+      "reference_start_seconds": "number",
+      "reference_end_seconds": "number",
+      "source_asset_id": "string",
+      "source_start_seconds": "number",
+      "source_end_seconds": "number"
+    },
+    "Task": {
+      "task_id": "string",
+      "client_request_id": "string",
+      "type": "mix | replicate | agent_plan",
+      "state": "queued | running | cancelling | succeeded | failed | cancelled",
+      "stage": "queued | starting | planning | preparing | rendering | concatenating | verifying | done | failed | cancelled | interrupted",
+      "progress": "number 0..100 | null (unknown)",
+      "message": "string",
+      "request": "CreateTaskRequest",
+      "result": "TaskResult | null",
+      "error": {
+        "code": "string",
+        "message": "string",
+        "detail": "string"
+      },
+      "output_dir": "string",
+      "created_at": "ISO-8601",
+      "started_at": "ISO-8601|null",
+      "finished_at": "ISO-8601|null",
+      "last_event_seq": "int",
+      "events_available_from": "int",
+      "queue_position": "int (0 = not queued)"
+    },
+    "TaskResult": {
+      "output_files": [
+        "absolute path"
+      ],
+      "outputs": [
+        {
+          "path": "string",
+          "name": "string",
+          "duration": "number",
+          "width": "int",
+          "height": "int",
+          "fps": "number",
+          "size_bytes": "int",
+          "segments": "int"
+        }
+      ],
+      "summary": "object (type-specific: options echo / shots / planner)",
+      "verified": "boolean",
+      "output_dir": "string",
+      "planner": "local_rules | remote_llm (agent_plan only)",
+      "fallback_reason": "string (agent_plan remote fallback only)",
+      "plans": "array (agent_plan only)"
+    },
+    "Event": {
+      "task_id": "string",
+      "seq": "int (strictly increasing per task)",
+      "timestamp": "ISO-8601",
+      "event_type": "state | progress | log | result | error | resync",
+      "state": "queued | running | cancelling | succeeded | failed | cancelled",
+      "stage": "string",
+      "progress": "number 0..100 | null",
+      "message": "string",
+      "result": "object|null",
+      "error": {
+        "code": "string",
+        "message": "string",
+        "detail": "string"
+      }
+    }
+  },
+  "semantics": {
+    "progress": "overall percentage; null = unknown; monotonic non-decreasing; 100 only after output verified",
+    "seq": "strictly increasing per task; reconnect with after_seq",
+    "idempotency": "same client_request_id returns the existing task with 200 and Idempotent-Replay: true",
+    "cancel": "queued -> cancelled without rendering; running -> cancelling -> cancelled after process tree killed",
+    "restart": "unfinished tasks are marked failed with E_INTERRUPTED on startup; never auto-resumed",
+    "output_validation": "ffprobe must confirm a video stream and duration > 0.2s before succeeded",
+    "playback_progress": "frontend-only state; must not be mixed with task progress"
+  },
+  "error_codes": {
+    "E_VALIDATION": 422,
+    "E_NOT_FOUND": 404,
+    "E_CONFLICT": 409,
+    "E_UNAUTHORIZED": 401,
+    "E_ASSET_MISSING": 404,
+    "E_ASSET_UNREADABLE": 200,
+    "E_ASSET_UNSUPPORTED": 200,
+    "E_ASSET_NO_VIDEO": 200,
+    "E_CAPABILITY_UNAVAILABLE": 503,
+    "E_FFMPEG_MISSING": 503,
+    "E_FFPROBE_MISSING": 503,
+    "E_OUTPUT_UNWRITABLE": 400,
+    "E_OUTPUT_INVALID": 500,
+    "E_FFMPEG_FAILED": 500,
+    "E_TIMEOUT": 500,
+    "E_CANCELLED": 500,
+    "E_INTERRUPTED": 500,
+    "E_INTERNAL": 500,
+    "note": "asset import returns HTTP 200 with per-item error objects; other codes follow the HTTP status shown"
+  },
+  "desktop_bridge": {
+    "exposed_via": "window.pywebview.api",
+    "methods": {
+      "pickFiles": "() => Promise<string[]>",
+      "pickDirectory": "() => Promise<string|null>",
+      "resolveDroppedFiles": "(count: number) => Promise<string[]>  // waits for native drop queue",
+      "takeDroppedFiles": "() => Promise<string[]>  // non-blocking queue drain",
+      "openPath": "(path: string) => Promise<boolean>  // empty string opens user data dir",
+      "minimize": "() => Promise<boolean>",
+      "toggleMaximize": "() => Promise<boolean>",
+      "close": "() => Promise<boolean>",
+      "dragWindow": "() => Promise<boolean>  // call on mousedown in the title drag zone",
+      "installNativeDrop": "() => Promise<boolean>",
+      "dropStatus": "() => Promise<{installed, webviewExternalDropDisabled, error, pending}>",
+      "appInfo": "() => Promise<{version, desktop, dataDir, logsDir, outputDir, drop, ffmpegDir}>"
+    },
+    "drop_flow": [
+      "desktop sets WebView2 AllowExternalDrop=false on the UI thread and installs OLE drop handlers on the WinForms host",
+      "native handler pushes absolute paths into a queue AND calls window.__JIURI_NATIVE_DROP__(paths) with a JSON array",
+      "frontend implements window.__JIURI_NATIVE_DROP__ = (paths: string[]) => importFromPaths(paths)",
+      "takeDroppedFiles()/resolveDroppedFiles(count) remain available for pull-style consumers; do not mix both in one handler",
+      "if native drop is unavailable, dropStatus.installed=false and the UI must say so explicitly"
+    ],
+    "unavailable_behavior": "window.pywebview is undefined in browser dev mode; adapter must show an explicit 'desktop bridge unavailable' state",
+    "drop_notification": {
+      "global": "window.__JIURI_NATIVE_DROP__",
+      "signature": "(paths: string[]) => void",
+      "paths": "absolute Windows paths (JSON array, UTF-8)",
+      "queue_fallback": "window.pywebview.api.takeDroppedFiles() / resolveDroppedFiles(count)"
+    }
+  },
+  "dto_notes": {
+    "asset": "authoritative fields: asset_id / path / name / duration / width / height / fps / has_audio / video_codec / size_bytes / thumbnail / created_at. There is no id / duration_seconds / thumbnail_url.",
+    "health": "engine capabilities live under engine.* (ffmpeg_available, ffprobe_available); task capabilities under capabilities.<type>.available; frontend build info under frontend.mode/built.",
+    "thumbnail": "thumbnail is an absolute local path; render it through GET /assets/{asset_id}/thumbnail, never as a page media URL.",
+    "samples": "docs/api-samples/*.json are captured from a real service; use them as frontend fixtures."
+  },
+  "media_auth": {
+    "purpose": "let <img>/<video> load local media without putting the session token in URLs",
+    "scheme": "HMAC-SHA256(sessionToken, {asset_id}:{kind}:{exp}) with kind in thumb|media",
+    "url_params": {
+      "exp": "unix seconds",
+      "sig": "hex digest"
+    },
+    "ttl_seconds": 21600,
+    "bearer_still_valid": true,
+    "range": "GET /assets/{id}/media honors Range: bytes=start-end, returns 206 + Content-Range; unsatisfiable -> 416",
+    "expiry": "re-fetch asset metadata (GET /assets/{id} or import response) to get fresh URLs",
+    "security": "no arbitrary path access: signature is bound to asset_id and purpose; service binds 127.0.0.1 only"
+  }
+}

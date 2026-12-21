@@ -1,0 +1,45 @@
+rea-video（参考片深度拆解上游分析器）随包分发说明
+==================================================
+
+上游来源
+--------
+仓库：reat-video / rea-video（作者仓库，见 README）
+本地审计副本：D:\新\_repos\rea-video-audit
+随包版本 commit：f831fc5e089ab85943bce95a765545d4b52bffd4（2026-11-02）
+包版本：rea-video 0.1.0
+
+许可证状态
+----------
+上游仓库根目录**没有 LICENSE 文件**，仅 pyproject.toml 写 `license = {text = "MIT"}`
+且无 authors 字段——按 MIT 条款 1，分发时必须保留版权声明与许可声明，而上游未提供
+版权人信息。
+
+因此早期决定「不随包分发，只做外部引用（JIURI_REA_VIDEO_ROOT）」。
+
+当前决定
+--------
+项目负责人（老大）声明**已获得上游作者授权**，据此改为随包内置分发。
+授权凭据由项目负责人保管，本文件只记录判断依据与变更时间。
+
+变更：2026-11-03，从外部引用改为随包内置（vendor/rea-video + vendor/rea-video-python）。
+
+内置范围
+--------
+vendor/rea-video/          上游源码（rea_video 包 + pyproject + README），不含 tests/eval/docs
+vendor/rea-video/models/   运行所需权重（YuNet 人脸检测 0.2 MB、UVR MDX-Net 人声分离 63.7 MB）
+vendor/rea-video-python/   嵌入式 CPython 3.12.10 + numpy/opencv-python-headless/Pillow/PyYAML/onnxruntime
+
+上游运行时依赖（已全部内置，用户无需安装 Python）：
+  numpy / opencv-python-headless / Pillow / PyYAML / onnxruntime
+
+还原方法
+--------
+vendor/ 体积约 230 MB，不进 git。构建机执行：
+  pwsh -File scripts\prepare_rea_video_vendor.ps1
+（需要能访问 python.org 与 PyPI；已有目录时脚本会跳过）
+中文 OCR（2026-11-11）
+---------------------
+独立分析运行时内置 rapidocr-onnxruntime 1.4.4 与三份 PaddleOCR ONNX 模型。
+依赖固定于 scripts/requirements-rea-ocr.txt；来源与 Apache-2.0 许可见 OCR-SOURCES.md、
+RapidOCR-LICENSE 和 PaddleOCR-LICENSE。分析直接读取本地模型文件。
+

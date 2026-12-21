@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九日AI剪辑 · 启动链路验证页</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+    body {
+      background: radial-gradient(1200px 600px at 20% -10%, #2b1a4a 0%, transparent 60%),
+                  radial-gradient(900px 500px at 110% 10%, #123a4a 0%, transparent 55%), #0b0d12;
+      color: #e8ecf5; display: flex; flex-direction: column;
+    }
+    .titlebar {
+      height: 44px; flex: 0 0 44px; display: flex; align-items: center; gap: 10px;
+      padding: 0 8px 0 16px; background: rgba(16, 18, 26, .72);
+      border-bottom: 1px solid rgba(255,255,255,.08); user-select: none;
+    }
+    .drag { flex: 1; height: 100%; display: flex; align-items: center; gap: 10px;
+            cursor: default; }
+    .brand { font-weight: 700; letter-spacing: .5px; }
+    .ver { font-size: 12px; color: #8f9bb3; }
+    .winbtns { display: flex; gap: 4px; }
+    .winbtns button {
+      width: 40px; height: 30px; border: 0; border-radius: 6px; color: #cfd6e6;
+      background: transparent; cursor: pointer; font-size: 14px;
+    }
+    .winbtns button:hover { background: rgba(255,255,255,.1); }
+    .winbtns button.close:hover { background: #c42b1c; color: #fff; }
+    main { flex: 1; padding: 28px 32px; overflow: auto; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p.sub { margin: 0 0 22px; color: #9aa6bd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 14px; color: #b9c4d8; font-weight: 600; }
+    .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
+    .kv span:last-child { color: #dfe6f3; text-align: right; word-break: break-all; }
+    .ok { color: #56d364; } .bad { color: #ff7b72; } .warn { color: #e3b341; }
+    pre { margin: 0; font-size: 12px; color: #9fb0c9; white-space: pre-wrap; }
+    .banner { margin-bottom: 18px; padding: 12px 14px; border-radius: 10px;
+              background: rgba(227,179,65,.12); border: 1px solid rgba(227,179,65,.35);
+              color: #f0d38a; font-size: 13px; }
+    footer { padding: 12px 32px 20px; color: #6f7c93; font-size: 12px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px;
+            background: rgba(86,211,100,.14); color: #7ee787; }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="drag" id="drag">
+      <span class="brand">九日AI剪辑</span>
+      <span class="ver" id="ver">v2.0.0</span>
+      <span class="pill" id="mode">桌面</span>
+    </div>
+    <div class="winbtns">
+      <button id="btn-min" title="最小化">—</button>
+      <button id="btn-max" title="最大化/还原">□</button>
+      <button id="btn-close" class="close" title="关闭">✕</button>
+    </div>
+  </div>
+  <main>
+    <div class="banner" id="banner" hidden></div>
+    <h1>启动链路验证页</h1>
+    <p class="sub">正式前端构建产物缺失时使用。此页只验证：服务连通、令牌注入、SSE、原生桥、窗口控制。</p>
+    <div class="grid">
+      <div class="card">
+        <h2>启动信息</h2>
+        <div class="kv"><span>apiBaseUrl</span><span id="api">-</span></div>
+        <div class="kv"><span>appVersion</span><span id="appver">-</span></div>
+        <div class="kv"><span>desktop</span><span id="desktop">-</span></div>
+        <div class="kv"><span>sessionToken</span><span id="token">-</span></div>
+        <div class="kv"><span>原生桥</span><span id="bridge">检测中</span></div>
+      </div>
+      <div class="card">
+        <h2>健康检查</h2>
+        <div class="kv"><span>状态</span><span id="h-status">-</span></div>
+        <div class="kv"><span>ffmpeg</span><span id="h-ffmpeg">-</span></div>
+        <div class="kv"><span>ffprobe</span><span id="h-ffprobe">-</span></div>
+        <div class="kv"><span>混剪</span><span id="h-mix">-</span></div>
+        <div class="kv"><span>复刻</span><span id="h-rep">-</span></div>
+        <div class="kv"><span>Agent 规划</span><span id="h-agent">-</span></div>
+      </div>
+      <div class="card">
+        <h2>原生桥自检</h2>
+        <div class="kv"><span>pickFiles</span><span id="t-pick">未测试</span></div>
+        <div class="kv"><span>pickDirectory</span><span id="t-dir">未测试</span></div>
+        <div class="kv"><span>openPath</span><span id="t-open">未测试</span></div>
+        <div class="kv"><span>拖放队列</span><span id="t-drop">等待拖入</span></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button id="do-pick">选择文件</button>
+          <button id="do-dir">选择目录</button>
+          <button id="do-open">打开数据目录</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>SSE 探测</h2>
+        <pre id="sse">等待任务…</pre>
+      </div>
+    </div>
+  </main>
+  <footer>本页由后端在「前端构建缺失」时提供；生产交付入口应为 frontend/dist/index.html。</footer>
+  <script>
+    (function () {
+      const B = window.__JIURI_BOOTSTRAP__ || { apiBaseUrl: location.origin, sessionToken: "", appVersion: "-", desktop: false };
+      const $ = (id) => document.getElementById(id);
+      const text = (el, v, cls) => { el.textContent = v; el.className = cls || ""; };
+      $("api").textContent = B.apiBaseUrl || location.origin;
+      $("appver").textContent = B.appVersion || "-";
+      $("desktop").textContent = String(!!B.desktop);
+      $("token").textContent = B.sessionToken ? (B.sessionToken.slice(0, 6) + "…（已注入）") : "未注入";
+      $("ver").textContent = "v" + (B.appVersion || "?");
+      if (B.frontendMode === "fallback") {
+        const b = $("banner");
+        b.hidden = false;
+        b.textContent = "当前为最小验证页：未找到 frontend/dist/index.html，正式前端尚未构建合入。";
+        $("mode").textContent = "验证页";
+      }
+      const api = (B.apiBaseUrl || location.origin) + "/api/v1";
+      const headers = () => ({ "Authorization": "Bearer " + B.sessionToken, "Content-Type": "application/json" });
+
+      async function health() {
+        try {
+          const r = await fetch(api + "/health", { headers: headers() });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const h = await r.json();
+          text($("h-status"), h.status === "ok" ? "正常" : "降级：" + h.status, h.status === "ok" ? "ok" : "warn");
+          text($("h-ffmpeg"), h.engine.ffmpeg_available ? "可用" : "缺失", h.engine.ffmpeg_available ? "ok" : "bad");
+          text($("h-ffprobe"), h.engine.ffprobe_available ? "可用" : "缺失", h.engine.ffprobe_available ? "ok" : "bad");
+          text($("h-mix"), h.capabilities.mix.available ? "可用" : h.capabilities.mix.reason, h.capabilities.mix.available ? "ok" : "bad");
+          text($("h-rep"), h.capabilities.replicate.available ? "可用" : h.capabilities.replicate.reason, h.capabilities.replicate.available ? "ok" : "bad");
+          const a = h.capabilities.agent_plan;
+          text($("h-agent"), a.available ? (a.remote_configured ? "可用（远程模型已配置）" : "可用（本地规则）") : a.reason, a.available ? "ok" : "bad");
+          $("sse").textContent = "健康检查通过，等待任务事件…";
+        } catch (e) {
+          text($("h-status"), "不可用：" + e.message, "bad");
+        }
+      }
+
+      const bridge = () => (window.pywebview && window.pywebview.api) || null;
+      function bridgeState() {
+        const b = bridge();
+        text($("bridge"), b ? "已就绪" : "未就绪（浏览器模式）", b ? "ok" : "warn");
+      }
+      bridgeState();
+      window.addEventListener("pywebviewready", bridgeState);
+
+      // 原生拖放：桌面壳把路径推回队列，这里取出来展示
+      window.__JIURI_NATIVE_DROP__ = async function () {
+        const b = bridge(); if (!b) return;
+        try {
+          const paths = await b.takeDroppedFiles();
+          text($("t-drop"), (paths && paths.length) ? paths.join(" | ") : "拖入为空", "ok");
+        } catch (e) { text($("t-drop"), "拖放解析失败：" + e.message, "bad"); }
+      };
+
+      // 顶部拖动区：只把 mousedown 交给原生窗口，按钮区不参与
+      const drag = $("drag");
+      drag.addEventListener("mousedown", async (ev) => {
+        if (ev.button !== 0) return;
+        const b = bridge(); if (!b) return;
+        ev.preventDefault();
+        try { await b.dragWindow(); } catch (e) { /* 浏览器模式忽略 */ }
+      });
+      $("btn-min").addEventListener("click", () => bridge() && bridge().minimize());
+      $("btn-max").addEventListener("click", () => bridge() && bridge().toggle_maximize());
+      $("btn-close").addEventListener("click", () => bridge() && bridge().close_window());
+
+      $("do-pick").addEventListener("click", async () => {
+        const b = bridge(); if (!b) return text($("t-pick"), "浏览器模式无原生选择器", "warn");
+        try { const p = await b.pickFiles(); text($("t-pick"), (p || []).join(" | ") || "已取消", "ok"); }
+        catch (e) { text($("t-pick"), "失败：" + e.message, "bad"); }
+      });
+      $("do-dir").addEventListener("click", async () => {
+        const b = bridge(); if (!b) return text($("t-dir"), "浏览器模式无原生选择器", "warn");
+        try { const p = await b.pickDirectory(); text($("t-dir"), p || "已取消", "ok"); }
+        catch (e) { text($("t-dir"), "失败：" + e.message, "bad"); }
+      });
+      $("do-open").addEventListener("click", async () => {
+        const b = bridge(); if (!b) return text($("t-open"), "浏览器模式无原生打开能力", "warn");
+        try { await b.openPath(""); text($("t-open"), "已请求打开", "ok"); }
+        catch (e) { text($("t-open"), "失败：" + e.message, "bad"); }
+      });
+
+      health();
+    })();
+  </script>
+</body>
+</html>

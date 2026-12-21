@@ -1,0 +1,14 @@
+九日AI剪辑 v2.0.0 — 安装须知
+
+安装位置：%LOCALAPPDATA%\Programs\JiuriAIEdit
+用户数据：%LOCALAPPDATA%\JiuriAIEdit（配置、日志、任务库）
+默认输出：%USERPROFILE%\Videos\九日AI剪辑输出（可在设置中修改）
+
+卸载说明：
+- 卸载只删除程序目录，不删除用户素材、不删除导出视频、不删除用户数据目录。
+- 需要彻底清理时，请手动删除 %LOCALAPPDATA%\JiuriAIEdit。
+
+运行依赖：
+- Microsoft Edge WebView2 Runtime（Windows 10/11 通常已内置）。安装包会检测并提示下载地址。
+
+第三方组件与许可：见程序目录下 LICENSES\THIRD-PARTY.md，以及 tools\ffmpeg\FFMPEG-LICENSE.txt。

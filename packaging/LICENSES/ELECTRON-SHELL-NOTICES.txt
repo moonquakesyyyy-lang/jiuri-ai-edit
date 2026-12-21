@@ -1,0 +1,37 @@
+九日AI剪辑 Electron 薄壳 — 第三方组件与许可说明
+================================================
+
+本目录随安装包分发，用于满足第三方组件的署名与许可要求。
+
+1. Electron 45.0.0
+   - 许可：MIT
+   - 版权：Copyright (c) Electron contributors; Copyright (c) 2013-2020 GitHub Inc.
+   - 项目：https://github.com/electron/electron
+   - 说明：Electron 运行时随安装包以未修改的二进制形式分发；完整许可文本见
+     resources/backend/LICENSES/ELECTRON-LICENSE.txt（构建时由 electron-builder 附带）。
+
+2. Chromium / V8 / Node.js（Electron 内置）
+   - 许可：BSD-3-Clause 及若干第三方许可
+   - 说明：完整许可清单随 Electron 发行版提供，见安装目录下的
+     LICENSES.chromium.html。
+
+3. electron-builder 26.18.0
+   - 许可：MIT
+   - 用途：仅构建期使用，不随安装包分发。
+
+4. Playwright 1.64.1
+   - 许可：Apache-2.0
+   - 用途：仅验收测试使用，不随安装包分发。
+
+5. Python 3.12.10 运行时（PyInstaller onedir 内置）
+   - 许可：PSF License Agreement
+   - 说明：以未修改的运行时形式随 jiuri-backend 分发。
+
+6. FFmpeg / FFprobe
+   - 许可：取决于随包构建（LGPL/GPL）
+   - 说明：见 tools/ffmpeg/ 目录内的许可文件；本项目不修改 FFmpeg 源码。
+
+7. 原引擎兼容层（legacy/）
+   - 说明：随包分发的第三方运行时与业务脚本，许可与归属见 legacy/ 内原始文件。
+
+本文件不改变任何第三方组件的许可条款；如与组件自带许可冲突，以组件自带许可为准。
