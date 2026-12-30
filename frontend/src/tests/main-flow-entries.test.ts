@@ -128,7 +128,7 @@ describe('侧栏入口', () => {
 
     expect(wrapper.text()).not.toContain('新建混剪');
     expect(wrapper.findAll('[data-view]').map(item => item.attributes('data-view')))
-      .toEqual(['creation-home', 'projects', 'assets', 'tasks', 'settings']);
+      .toEqual(['creation-home', 'direct-gen', 'projects', 'assets', 'tasks', 'local-ops', 'settings']);
     expect(wrapper.get('[data-view="creation-home"] .nav-label').text()).toBe('创作工作台');
     expect(wrapper.findAll('[data-testid="toggle-session-list"]')).toHaveLength(1);
     expect(wrapper.findAll('[data-testid="toggle-project-list"]')).toHaveLength(1);

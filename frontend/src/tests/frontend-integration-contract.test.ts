@@ -99,27 +99,38 @@ describe('受认证代理真实字段合同 fixtures（无远程模型调用）'
     expect(fetch.mock.calls.every(([url]) => String(url).startsWith('http://127.0.0.1:8760/api/v1/'))).toBe(true);
   });
   it('模型配置显示掩码；保存时未改的密钥不回传，掩码绝不当真值', async () => {
-    const hub = {
-      providers: [{ id: 'model', name: '模型', base_url: 'https://model.example/v1', protocol: 'openai',
-                    api_key_set: true, api_key_masked: 'sk-...1234', models: [{ id: 'real', kinds: ['chat'] }] }],
-      assignments: { chat: { provider: 'model', model: 'real' } },
-      uses: [{ id: 'chat', label: '对话' }],
-      protocols: [{ id: 'openai', label: 'OpenAI 兼容', hint: '', uses: ['chat'], list_models: true, base_example: '' }],
-      presets: {},
+    // 设置页模型配置已换代为渠道中心（ChannelHubPanel）：掩码只展示，
+    // 编辑弹窗密钥框留空保存时不回传 api_key，掩码字符串绝不进请求体。
+    const state = {
+      channels: [{ key: 'model', name: '模型', base_url: 'https://model.example/v1',
+                    api_key_set: true, api_key_masked: 'sk-...1234',
+                    secret_key_set: false, secret_key_masked: '', headers: {},
+                    rate_limit: { rps: null, max_concurrency: null, max_running: null },
+                    enabled: true, sort: 10, model_count: 1 }],
+      models: [{ key: 'real', channel_key: 'model', upstream_model: 'real', label: 'real',
+                 vendor: '', hint: '', tags: [], kind: 'text', protocol: null,
+                 capabilities: {}, pricing: { billing: 'token', tiers: [] },
+                 enabled: true, sort: 10, status: 'online', enable_issues: [] }],
+      plugins: [], assignments: {}, uses: [{ id: 'chat', label: '对话' }],
+      runtime: { ready: true },
     };
     const fetch = fixture({
       'GET /api/v1/settings': { output_dir: '', ffmpeg_dir: '', theme: 'dark', llm: {} },
-      'GET /api/v1/settings/models': hub,
-      'PUT /api/v1/settings/models': { ...hub, attached: true },
+      'GET /api/v1/channel-hub/state': state,
+      'PUT /api/v1/channel-hub/channels/model': state,
     });
     const wrapper = mount(SettingsView, { global: { stubs: { HypitPaidStatus: true } } }); await flushPromises();
-    await wrapper.get('[data-testid="hub-nav-provider"]').trigger('click');
-    expect((wrapper.get('[data-testid="hub-field-key"]').element as HTMLInputElement).placeholder).toContain('sk-...1234');
-    await wrapper.get('[data-testid="hub-save"]').trigger('click'); await flushPromises();
-    const call = fetch.mock.calls.find(([url, init]) => String(url).endsWith('/settings/models') && init?.method === 'PUT')!;
+    expect(wrapper.text()).toContain('sk-...1234');
+    await wrapper.get('[data-testid="hub-edit-channel"]').trigger('click'); await flushPromises();
+    const keyInput = wrapper.get('[data-testid="channel-apikey-input"]').element as HTMLInputElement;
+    expect(keyInput.value).toBe('');
+    expect(keyInput.placeholder).toContain('留空保持原密钥不变');
+    expect(wrapper.text()).toContain('已配置 sk-...1234');
+    await wrapper.get('[data-testid="channel-dialog"] form').trigger('submit'); await flushPromises();
+    const call = fetch.mock.calls.find(([url, init]) => String(url).endsWith('/channel-hub/channels/model') && init?.method === 'PUT')!;
     const body = JSON.parse(String(call[1]?.body));
-    expect(body.providers[0]).toMatchObject({ id: 'model', base_url: 'https://model.example/v1', protocol: 'openai' });
-    expect(body.providers[0]).not.toHaveProperty('api_key');
+    expect(body).toMatchObject({ name: '模型', base_url: 'https://model.example/v1' });
+    expect(body).not.toHaveProperty('api_key');
     expect(String(call[1]?.body)).not.toContain('sk-...1234');
     wrapper.unmount();
   });

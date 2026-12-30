@@ -92,7 +92,7 @@ describe('Agent 主入口与资料入口', () => {
     expect(app.currentView).toBe('agent-chat');
     const wrapper = mount(Sidebar);
     expect(wrapper.findAll('[data-view]').map(item => item.attributes('data-view')))
-      .toEqual(['creation-home', 'projects', 'assets', 'tasks', 'settings']);
+      .toEqual(['creation-home', 'direct-gen', 'projects', 'assets', 'tasks', 'local-ops', 'settings']);
     expect(wrapper.find('[data-view="mix"]').exists()).toBe(false);
     expect(wrapper.find('[data-view="replicate"]').exists()).toBe(false);
     expect(wrapper.find('[data-view="agent-chat"]').exists()).toBe(false);

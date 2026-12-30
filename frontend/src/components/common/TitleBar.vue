@@ -400,7 +400,6 @@ const isElectronHost = computed(() => desktopBridge.getHost() === 'electron');
   .titlebar { padding-left: 6px; overflow: hidden; }
   .app-title-drag { gap: 3px; overflow: hidden; }
   .app-name { max-width: 56px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
-  .version-tag { min-width: 20px; padding: 0 2px; font-size: 9px; }
   .right-actions { gap: 0; min-width: 0; flex-shrink: 1; overflow: hidden; }
   .health-indicator { gap: 3px; padding: 0 4px; font-size: 10px; white-space: nowrap; min-width: 0; overflow: hidden; }
   .health-indicator .status-text { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
