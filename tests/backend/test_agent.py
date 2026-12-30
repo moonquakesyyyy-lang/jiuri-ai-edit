@@ -553,6 +553,8 @@ _SAVED = {
     ("mock-schema", 2, "prompt_json"),
 ])
 def test_chat_json_compatibility_over_http(mock_provider, model, expected_calls, mode):
+    if not LEGACY_SRC.is_dir():
+        pytest.skip("缺少 legacy/app/src（原引擎源码不在本检出里）")
     if str(LEGACY_SRC) not in sys.path:
         sys.path.insert(0, str(LEGACY_SRC))
     import bch_ai
@@ -699,6 +701,8 @@ def test_runtime_capabilities_route_nulls_until_probed(api):
 
 def test_store_isolation_keeps_real_appdata_untouched(isolate_store):
     """测试进程的档案目录必须落在 tmp：绝不读写用户的 %APPDATA% 真档案。"""
+    if not LEGACY_SRC.is_dir():
+        pytest.skip("缺少 legacy/app/src（原引擎源码不在本检出里）")
     if str(LEGACY_SRC) not in sys.path:
         sys.path.insert(0, str(LEGACY_SRC))
     pytest.importorskip("openai")
