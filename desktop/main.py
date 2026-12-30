@@ -397,6 +397,13 @@ def _selftest(svc: JiuriService, out_dir: str = "") -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # 英文 Windows 控制台 stdout 是 cp1252，print 中文自检 JSON 会
+    # UnicodeEncodeError 直接崩掉冒烟；统一 UTF-8（无控制台时 reconfigure 可能不存在）。
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
     parser = argparse.ArgumentParser(prog="jiuri-desktop", description="九日AI剪辑 桌面启动器")
     parser.add_argument("--data-dir", default="", help="覆盖用户数据目录（测试/绿色版）")
     parser.add_argument("--dev-url", default="", help="开发模式：加载前端 dev server 地址")

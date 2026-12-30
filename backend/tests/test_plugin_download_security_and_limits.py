@@ -120,6 +120,10 @@ def test_remote_download_rejects_redirect_to_private_ip(tmp_path, monkeypatch):
             pass
 
     monkeypatch.setattr("jiuri.plugin_executor._PinnedHTTPConnection.getresponse", lambda self: _Response())
+    # 必须 mock 真实连接：不 mock 会真连 example IP，代理/NAT 环境下
+    # peer 地址与已校验 IP 不一致，先抛连接错误、走不到重定向 SSRF 检查。
+    monkeypatch.setattr("jiuri.plugin_executor.socket.create_connection",
+                        lambda address, timeout: _FakeSocket(address[0]))
     try:
         with pytest.raises(RuntimeError, match="SSRF"):
             executor._download_remote_output(

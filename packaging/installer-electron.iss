@@ -64,7 +64,9 @@ VersionInfoProductName={#AppName}
 VersionInfoCompany={#AppPublisher}
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+; 语言文件随仓库走（packaging/ChineseSimplified.isl，源自 Inno Setup 非官方翻译）：
+; 标准 Inno 安装不带中文语言文件，引用 compiler:Languages 在干净机器/CI 上编译必挂。
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务:"; Flags: unchecked

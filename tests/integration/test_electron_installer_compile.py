@@ -106,6 +106,8 @@ def test_gate_detects_nested_brace_comment(tmp_path):
     work = tmp_path / "copy"
     (work / "packaging" / "extras").mkdir(parents=True)
     shutil.copy2(PAYLOAD_CJS, work / "packaging" / "extras" / "installer-payload.cjs")
+    shutil.copy2(ROOT / "packaging" / "ChineseSimplified.isl",
+                 work / "packaging" / "ChineseSimplified.isl")
     broken = work / "packaging" / "installer-electron.iss"
     text = ELECTRON_ISS.read_text(encoding="utf-8")
     marker = "  TempRoot: String;"

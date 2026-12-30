@@ -626,6 +626,10 @@ def test_ascii_work_dir_is_ascii():
 
 
 def test_unicode_image_bridge_reads_and_writes_real_jpeg(tmp_path):
+    # cv2/numpy 只在 legacy/vendor 嵌入式 Python 里，CI 依赖不含 opencv；
+    # 本机有完整环境时照常跑真实桥接。
+    pytest.importorskip("cv2")
+    pytest.importorskip("numpy")
     import subprocess
     import sys
     directory = tmp_path / "中文 工作目录"

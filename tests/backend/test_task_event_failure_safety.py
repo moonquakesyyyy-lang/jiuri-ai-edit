@@ -184,6 +184,10 @@ def test_failed_mix_task_exposes_verified_partial_resume_snapshot(manager, tmp_p
         'failed', 'cancelled', 'succeeded'
     ):
         time.sleep(.01)
+    # 续做快照只对「服务重启中断」(E_INTERRUPTED) 暴露，引擎确定性失败不续做
+    # （避免同因循环重试）；这里模拟重启后账本把任务标成中断。
+    manager.store.update(original["task_id"],
+                         error={"code": "E_INTERRUPTED", "message": "服务重启导致任务中断"})
     from jiuri.partial_mix import resume_from_task
     projected = manager.snapshot(original["task_id"])
     assert projected["partial_resume"]["source_task_id"] == original["task_id"]

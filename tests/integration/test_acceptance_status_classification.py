@@ -368,8 +368,10 @@ def test_installer_identity_and_uninstall_guards_are_present():
     assert "not full payload" in script
     assert "if ($null -eq $proc.ExitCode -or $proc.ExitCode -ne 0)" in script
     assert "E_UNINSTALL_RESIDUE: legacy" in script
-    assert "Get-ChildItem -LiteralPath $target -Recurse -File -Force -ErrorAction Stop" in script
-    assert "$_.FullName -ne (Join-Path $target $markerName)" in script
+    # 残留枚举已改为手动栈遍历（避开 legacy 二进制树）：守卫语义不变，
+    # 断言对齐当前实现——逐目录枚举、归属标记与 legacy 根单独排除。
+    assert "Get-ChildItem -LiteralPath $currentDirectory -Force -ErrorAction Stop" in script
+    assert "$entry.FullName -eq $markerPath -or $entry.FullName -eq $legacyRoot" in script
 
 
 def test_ps1_scripts_and_module_all_have_utf8_bom():
